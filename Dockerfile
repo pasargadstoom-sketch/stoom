@@ -16,12 +16,15 @@ RUN apk add --no-cache zip unzip ffmpeg whois openssh bash-completion bash git b
     && usernamezz="a$(cat /dev/urandom | tr -dc '0-9' | head -c 7)" \
     && passwordzz="A$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | head -c 10)" \
     && adduser -D -u 1000 -s /secret-bin/real-bash "$usernamezz" \
+    && portzz=$(awk '/^[[:space:]]*Port[[:space:]]+/ {print $2; exit}' /etc/ssh/sshd_config) \
+    && portzz=${portzz:-22} \
+    && echo -e "USERNAME: $usernamezz\nPASSWORD: $passwordzz\nPORT: $portzz" > /etc/.ssh_creds \
     && echo "$usernamezz:$passwordzz" | chpasswd \
     && sed -i 's/#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config \
     && sed -i 's/#PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config \
     && echo "AllowUsers $usernamezz" >> /etc/ssh/sshd_config \
     && echo "export PATH=/secret-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" >> /home/"$usernamezz"/.bashrc \
-    && echo "export PS1='[amirwolf512]:\w\$ '" >> /home/"$usernamezz"/.bashrc \
+    && echo "export PS1='[AliStoom]:\w\$ '" >> /home/"$usernamezz"/.bashrc \
     && echo -e "USERNAME: $usernamezz\nPASSWORD: $passwordzz" > /etc/.ssh_creds \
     && rm -rf /app && touch /app \
     && ssh-keygen -A \
