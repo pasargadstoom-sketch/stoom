@@ -2,20 +2,9 @@
 FROM python:3.13-alpine
 
 RUN apk add --no-cache \
-    zip \
-    unzip \
-    ffmpeg \
-    whois \
-    openssh \
-    bash \
-    bash-completion \
-    git \
-    build-base \
-    binutils \
-    shadow \
-    openssl
-
-RUN adduser -D -s /bin/sh stoom
+    zip unzip ffmpeg whois openssh \
+    bash bash-completion git build-base binutils \
+    shadow openssl
 
 RUN mkdir -p /var/run/sshd && chmod 0755 /var/run/sshd
 
@@ -27,21 +16,22 @@ RUN sed -i 's/#PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/ss
 RUN cat > /entrypoint.sh <<'EOF'
 #!/bin/sh
 
-PASSWORD=$(openssl rand -hex 16)
+USERNAME="stoom$(openssl rand -hex 3)"
+PASSWORD="$(openssl rand -hex 16)"
+PORT=$(awk 'BEGIN{srand(); print int(20000+rand()*40000)}')
 
-echo "stoom:${PASSWORD}" | chpasswd
+adduser -D -s /bin/sh "$USERNAME"
+echo "${USERNAME}:${PASSWORD}" | chpasswd
 
 echo "• SSH Server Started"
-echo "• Username: stoom"
+echo "• Username: ${USERNAME}"
 echo "• Password: ${PASSWORD}"
-echo "• Port: 8080"
+echo "• Port: ${PORT}"
 echo "• Status: Online"
 
-exec /usr/sbin/sshd -D -e -o Port=8080
+exec /usr/sbin/sshd -D -e -p "$PORT"
 EOF
 
 RUN chmod +x /entrypoint.sh
-
-EXPOSE 8080
 
 CMD ["/entrypoint.sh"]
